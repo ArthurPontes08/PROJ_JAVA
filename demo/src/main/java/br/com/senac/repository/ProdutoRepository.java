@@ -107,6 +107,128 @@ public class ProdutoRepository {
         }
     }
 
+    public List<Produto> buscarPorFaixaDePreco(double min, double max) {
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+
+            List<Produto> produtos = em.createQuery("""
+                    SELECT p FROM Produto p 
+                    WHERE p.preco BETWEEN :min AND :max
+                    ORDER BY p.preco ASC
+                    """, Produto.class)
+                    .setParameter("min", min)
+                    .setParameter("max", max)
+                    .getResultList();
+
+            em.getTransaction().commit();
+            return produtos;
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Produto> listarTodos() {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+
+            em.getTransaction().begin();
+
+            List<Produto> produtos = em.createQuery("""
+                    SELECT p FROM Produto p
+                    ORDER BY p.nome 
+                    """, Produto.class)
+                    .getResultList();
+
+            em.getTransaction().commit();
+
+            return produtos;
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+
+    }
+
+    public Long contarQuantidadeEstoq() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+
+            Long total = em.createQuery("""
+                    SELECT COUNT(p) FROM Produto p
+                    """, Long.class)
+                    .getSingleResult();
+
+            em.getTransaction().commit();
+            return total;
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    public Double calcularPrecoMedia() {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            Double media = em.createQuery("""
+                SELECT AVG(p.preco) FROM Produto p
+                    """, Double.class)
+                    .getSingleResult();
+
+            em.getTransaction().commit();
+            return media;
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    public Double CalcularSomaEstoq() {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+            
+            Double total = em.createNamedQuery("""
+                SELECT SUM(p.preco) FROM Produto p
+                    """,Double.class)
+                    .getSingleResult();
+                    return total;
+
+    
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
 
     public void fechar() {
         if (emf != null && emf.isOpen()) {
