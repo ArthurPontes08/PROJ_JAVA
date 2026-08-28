@@ -1,5 +1,4 @@
 package br.com.senac.model;
-
 import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.Locale;
@@ -79,6 +78,14 @@ public class Produto {
         }
     }
 
+    private String descricao;
+    public String getDescricao() {
+    return descricao;
+    }
+
+    public void setDescricao(String descricao) {
+    this.descricao = descricao;
+    }
 
     public Long getId() {
         return id;
