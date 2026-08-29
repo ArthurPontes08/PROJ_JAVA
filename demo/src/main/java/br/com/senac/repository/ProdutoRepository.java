@@ -235,4 +235,39 @@ public class ProdutoRepository {
             emf.close();
         }
     }
+
+
+    public List<Produto> BuscarProdutosPagina(int pagina, int quantidadePorPagina) {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+
+            em.getTransaction().begin();
+
+            int posicaoInicial = (pagina - 1) * quantidadePorPagina;
+
+            List<Produto> produtos = em.createQuery("""
+                    SELECT p FROM Produto p
+                    ORDER BY p.nome
+                    """, Produto.class)
+                    .setFirstResult(posicaoInicial)
+                    .setMaxResults(quantidadePorPagina)
+                    .getResultList();
+
+            em.getTransaction().commit();
+
+            return produtos;
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+
+    }
+
+    
 }
